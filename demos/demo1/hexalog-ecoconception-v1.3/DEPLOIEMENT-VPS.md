@@ -44,6 +44,17 @@ cd ~/hexalog-ecoconception-v1.3
 
 ## 4. Démarrer
 
+Deux modes existent. À choisir avant de commencer :
+
+| | Mode A | Mode B |
+|---|---|---|
+| Noms de domaine à créer avant | Aucun | **Deux** (deux sous-domaines d'un même domaine suffisent) |
+| Adresse des sites | `http://ADRESSE-DU-SERVEUR:8081` et `:8082` | `https://` suivi de chaque nom |
+| Mesure avec le robot du projet (17 contrôles, note EcoIndex) | Oui | Oui |
+| Mesure avec le site ecoindex.fr | Oui : vérifié le 9 décembre 2026 sur `http://ADRESSE:8081` et `:8082` | Cas normal d'un site public ; non essayé |
+
+Sans nom de domaine, le mode A suffit : ecoindex.fr et le robot du projet mesurent tous deux les adresses du type `http://ADRESSE:8081`.
+
 ### Mode A — sans nom de domaine (le plus rapide)
 
 ```bash
@@ -55,22 +66,47 @@ docker compose -f compose.vps.yaml up -d --build
 
 Pour changer les ports : copier `.env.exemple` sous le nom `.env` et modifier `PORT_CLASSIQUE` et `PORT_ECOCONCU`.
 
-### Mode B — avec deux noms de domaine et HTTPS (recommandé pour ecoindex.fr)
+### Mode B — avec deux noms de domaine et HTTPS (facultatif)
+
+Les deux noms de domaine doivent exister **avant** de démarrer les conteneurs. Sans eux, le certificat HTTPS ne peut pas être obtenu et les sites ne répondent pas.
+
+**Étape B1 — Créer les deux noms (à faire en premier, chez le gestionnaire du domaine).**
+
+Il n'est pas nécessaire d'acheter deux domaines : deux sous-domaines d'un domaine que vous possédez déjà suffisent. Exemple avec le domaine `exemple.fr` et un serveur d'adresse `203.0.113.10` : dans la zone DNS du domaine (espace client du bureau d'enregistrement ou de l'hébergeur), ajouter deux enregistrements.
+
+| Type | Nom (sous-domaine) | Valeur (cible) |
+|---|---|---|
+| A | `classique` | `203.0.113.10` (adresse IPv4 du serveur) |
+| A | `ecoconcu` | `203.0.113.10` (la même adresse) |
+
+Les deux noms pointent vers le même serveur : c'est le frontal qui envoie chaque nom vers le bon conteneur.
+
+**Étape B2 — Vérifier que les noms sont actifs.** Depuis le poste, pour chacun des deux noms :
+
+```bash
+dig +short classique.exemple.fr
+```
+
+Attendu : l'adresse du serveur. Si la commande ne renvoie rien, l'enregistrement n'est pas encore diffusé : attendre et recommencer. Le délai dépend du gestionnaire du domaine (de quelques minutes à plusieurs heures). Ne pas passer à l'étape B4 avant.
+
+**Étape B3 — Indiquer les deux noms au projet.** Sur le serveur, dans le dossier du projet :
 
 ```bash
 cp .env.exemple .env
 ```
 
-Dans `.env`, remplacer `classique.exemple.fr` et `ecoconcu.exemple.fr` par vos deux noms de domaine. Puis :
+Dans `.env`, remplacer `classique.exemple.fr` et `ecoconcu.exemple.fr` par vos deux noms.
+
+**Étape B4 — Démarrer.**
 
 ```bash
 docker compose -f compose.vps.yaml --profile https up -d --build
 ```
 
-- Version classique : `https://DOMAINE_CLASSIQUE`
-- Version écoconçue : `https://DOMAINE_ECOCONCU`
+- Version classique : `https://` suivi du premier nom (exemple : `https://classique.exemple.fr`)
+- Version écoconçue : `https://` suivi du second nom (exemple : `https://ecoconcu.exemple.fr`)
 
-Le certificat est obtenu au premier démarrage ; comptez une minute. Le frontal traite les deux sites de la même façon et n'ajoute ni compression ni cache : la compression reste absente sur le classique et active (gzip) sur l'écoconçu.
+Le certificat est obtenu au premier démarrage ; comptez une minute. Les ports 80 et 443 du serveur doivent être ouverts : l'autorité de certification (Let's Encrypt) s'en sert pour vérifier que le nom pointe bien vers ce serveur. Le frontal traite les deux sites de la même façon et n'ajoute ni compression ni cache : la compression reste absente sur le classique et active (gzip) sur l'écoconçu.
 
 ## 5. Vérifier
 
@@ -104,7 +140,9 @@ Pages à mesurer dans chaque version : `/` (accueil) et `/suivi.html` (suivi des
 2. Saisir l'adresse de la page d'accueil de la version classique, lancer l'analyse, noter la note, le poids, le nombre de requêtes et le nombre d'éléments.
 3. Refaire l'analyse pour la version écoconçue, puis pour les deux pages `/suivi.html`.
 
-ecoindex.fr analyse la page depuis ses propres serveurs : le site doit être joignable depuis Internet. Le mode B (nom de domaine, HTTPS) est le cas normal. L'analyse d'une adresse du type `http://ADRESSE:8081` n'a pas été essayée.
+ecoindex.fr analyse la page depuis ses propres serveurs : le site doit être joignable depuis Internet. L'analyse d'une adresse du type `http://ADRESSE:8081` fonctionne (mode A, vérifié le 9 décembre 2026).
+
+Résultats obtenus ce jour-là sur les pages d'accueil : version classique, note C (66 sur 100), 11,523 Mo, 42 requêtes, 232 éléments ; version écoconçue, note A (89 sur 100), 0,038 Mo, 13 requêtes, 148 éléments. ecoindex.fr affiche un poids plus faible que le robot pour la version classique (11,5 Mo contre 15,7 Mo) : il compte 914 octets pour la vidéo, le robot la compte en entier.
 
 ### Avec le robot de mesure du projet (17 contrôles)
 
@@ -174,5 +212,5 @@ docker compose -f compose.vps.yaml down --rmi local
 ## 8. Limites et précautions
 
 - La version classique envoie beaucoup de données : la page de suivi recharge 4,5 Mo toutes les 10 secondes tant qu'elle reste ouverte. Sur un VPS au trafic limité ou facturé, arrêter les conteneurs après la session.
-- Le déploiement a été testé sur un poste (Docker 27, macOS), en mode A et en mode B avec des domaines de test locaux. Il n'a pas été exécuté sur un VPS réel : l'obtention du certificat Let's Encrypt et l'analyse par ecoindex.fr restent à vérifier lors du premier déploiement.
+- Le déploiement a été testé sur un poste (Docker 27, macOS), en mode A et en mode B avec des domaines de test locaux. Le mode A a ensuite été déployé sur un VPS et analysé par ecoindex.fr le 9 décembre 2026. Le mode B n'a pas été exécuté sur un VPS réel : l'obtention du certificat Let's Encrypt reste à vérifier.
 - La note calculée par ecoindex.fr peut différer légèrement de celle du robot : la taille de fenêtre et le défilement de page ne sont pas forcément les mêmes.

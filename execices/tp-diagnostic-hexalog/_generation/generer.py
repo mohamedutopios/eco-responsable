@@ -105,6 +105,9 @@ URL_MIN = "https://ecoresponsable.numerique.gouv.fr/publications/bonnes-pratique
 URL_RGESN = "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
 URL_1670 = "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX:32023R1670"
 URL_ECODIAG = "https://guenneba.gitlabpages.inria.fr/ecodiag"
+# Adresses en ligne du site de démonstration (demos/demo1, déploiement VPS). Vides tant que le site n'est pas déployé :
+# le guide demande alors à l'apprenant de les obtenir du formateur.
+URL_SITE_ACTUEL, URL_SITE_MAQUETTE = "http://51.254.220.21:8081", "http://51.254.220.21:8082"
 URL_SDES = "https://www.statistiques.developpement-durable.gouv.fr/prix-du-gaz-et-de-lelectricite-au-premier-semestre-2026"
 FE_ELEC = 0.0519    # Base Carbone de l'ADEME, « Electricité, 2024 - mix moyen », France continentale (lu le 9 décembre 2026)
 # n°, domaine, repère, valeur chiffrée (ou None), unité, source exacte, nature, lien

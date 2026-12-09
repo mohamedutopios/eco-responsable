@@ -61,9 +61,11 @@ Une cible vient d'un repère publié. Un gain vient d'un calcul que le client pe
 {tab(["Outil", "Usage dans le TP", "Accès"], [
     ("Tableur (Excel ou LibreOffice Calc)", "Calculs du diagnostic", "Installé sur votre poste"),
     ("EcoDiag (CNRS, GDS EcoInfo)", "Empreinte carbone de fabrication d'un parc d'équipements", f'<a href="{g["URL_ECODIAG"]}">{g["URL_ECODIAG"]}</a>'),
-    ("RGESN (PDF) et sa grille de déclaration (Arcep)", "Critères d'écoconception du site web et du cloud", "Fournis dans <code>2-referentiels</code>"),
+    ("RGESN (PDF) et sa grille de déclaration (Arcep)", "Critères d'écoconception du site web et du cloud. La grille est un tableur à remplir à la main : aucun outil ne juge les critères à votre place", "Fournis dans <code>2-referentiels</code>"),
     ("Guide de bonnes pratiques de la MiNumEco", "Repères pour les postes et la salle serveurs", "Fourni dans <code>2-referentiels</code>"),
-    ("EcoIndex", "Note et émissions par page vue : déjà calculées dans le rapport de mesure (pièce 06)", '<a href="https://www.ecoindex.fr">ecoindex.fr</a>')])}
+    ("EcoIndex", "Outil en ligne : on saisit l'adresse d'une page, il mesure son poids, ses requêtes, son nombre d'éléments et calcule sa note. "
+     "Les mesures de la pièce 06 suivent cette méthode ; vous les contrôlez en ligne à l'étape 4 si le site est accessible", '<a href="https://www.ecoindex.fr">ecoindex.fr</a>'),
+    ("Outils de développement du navigateur, onglet « Réseau »", "Voir chaque fichier chargé par une page : poids, compression, cache", "Touche F12 dans Firefox, Chrome ou Edge")])}
 
 <h2>Déroulé</h2>
 {tab(["Étape", "Objet", "Durée"], [("0", "Cadrage : lire le dossier et les repères", "15 min"), ("1", "Postes de travail et smartphones", "40 min"),
@@ -187,11 +189,37 @@ Une cible vient d'un repère publié. Un gain vient d'un calcul que le client pe
         "<li>orpheline : <code>=1</code> ;</li><li>rétention : <code>=1-12/30</code> (mois nécessaires ÷ mois conservés, entretien DSI).</li></ul>"],
         f"Facture mensuelle (<code>H16</code>) : {fr(R['cloud_total'])} €. Part évitable (<code>E25</code>) : {fr(R['g_cloud_mois'] / R['cloud_total'] * 100)} %.",
         "Hypothèse à écrire dans le rapport : le coût des sauvegardes est proportionnel au nombre de mois conservés. Le gain en CO2e du cloud n'est pas calculé : le fournisseur n'a communiqué aucune donnée d'empreinte. On l'écrit dans les limites du rapport ; on n'invente pas un facteur.")
-    corps += etape(4, "Site web", 30, "06 rapport de mesure ; entretien « Responsable du site web » (pièce 00)", "Grille RGESN de l'Arcep", "R12, R13", [
-        "<strong>A. Données.</strong> Ouvrez la pièce 06, <code>1-dossier-entreprise/06-rapport-mesure-site-web.html</code>, tableau des mesures principales. Recopiez ses six lignes dans le classeur, onglet « SiteWeb », cellules <code>B4:C9</code> (site actuel) et <code>E4:F9</code> (maquette).",
-        "<strong>B. État actuel.</strong> Comparez le poids, les requêtes et le nombre d'éléments aux cibles du repère R12 (lignes 4 à 6, colonne D « Repère (R12) »).",
+    ua, um = g.get("URL_SITE_ACTUEL", ""), g.get("URL_SITE_MAQUETTE", "")
+    adresses = (f'site actuel : <a href="{ua}">{ua}</a> ; maquette : <a href="{um}">{um}</a>' if ua and um
+                else "le formateur vous donne les deux adresses si le site est en ligne ; sinon, passez cette consigne")
+    corps += etape(4, "Site web", 30, "06 rapport de mesure ; entretien « Responsable du site web » (pièce 00)",
+                   'EcoIndex (<a href="https://www.ecoindex.fr">ecoindex.fr</a>) ; outils de développement du navigateur ; RGESN (PDF) et grille de l\'Arcep', "R12, R13", [
+        "Cette étape contient quatre travaux. Un outil en ligne fait le premier ; le navigateur vous aide pour le deuxième ; aucun outil ne fait le troisième ; le quatrième est une saisie :"
+        + tab(["Travail", "Outil", "Ce que l'outil fait seul", "Ce qui reste à votre charge"], [
+            ("Mesurer une page : poids, requêtes, nombre d'éléments, note", "EcoIndex, en ligne", "Tout : il charge la page et calcule", "Comparer aux cibles (repère R12)"),
+            ("Contrôler la compression, le cache, la vidéo (critères 4.1, 6.2, 6.3)", "Outils de développement du navigateur, onglet « Réseau »",
+             "Il liste chaque fichier chargé, avec son poids et ses en-têtes", "Compter les fichiers en défaut"),
+            ("Juger les critères d'organisation (1.5, 6.1, 8.1)", "Aucun", "—", "Lire les entretiens ; demander le document manquant"),
+            ("Enregistrer le résultat", "Grille de l'Arcep (tableur)", "Elle additionne les statuts", "Choisir chaque statut et écrire la preuve")]),
+        "<strong>A. Données.</strong> Ouvrez la pièce 06, <code>1-dossier-entreprise/06-rapport-mesure-site-web.html</code>. C'est le rapport de mesure remis par HexaLog : "
+        "les mesures ont été faites le 8 décembre 2026 avec un navigateur automatisé, selon la méthode EcoIndex. "
+        "Recopiez les six lignes du tableau « Mesures principales » dans le classeur, onglet « SiteWeb », cellules <code>B4:C9</code> (site actuel) et <code>E4:F9</code> (maquette).",
+        f"<strong>Contrôle avec l'outil en ligne</strong> ({adresses}). Ouvrez <a href=\"https://www.ecoindex.fr\">ecoindex.fr</a>, saisissez l'adresse de la page d'accueil du site actuel et lancez l'analyse. "
+        "Comparez le poids, le nombre de requêtes, le nombre d'éléments et la note à ceux de la pièce 06 (<code>B4:B7</code>). Refaites-le pour la maquette. "
+        "Le nombre de requêtes, le nombre d'éléments et la note doivent être les mêmes que dans la pièce 06. Le poids du site actuel est plus faible en ligne : dans le résultat, rubrique « Détail des requêtes », la ligne « Vidéo » pèse moins de 1 Ko, alors que la pièce 06 compte la vidéo entière (« Mesures de détail » : 4 465,5 Ko). Notez les écarts sur votre brouillon. Le calcul garde les valeurs de la pièce 06.",
+        "<strong>B. État actuel.</strong> Comparez le poids, les requêtes et le nombre d'éléments aux cibles du repère R12 (lignes 4 à 6, colonne D « Repère (R12) »). "
+        "Ces cibles sont celles qu'ecoindex.fr affiche dans chaque résultat d'analyse.",
         "Ouvrez <code>2-referentiels/rgesn-2024-referentiel-officiel.pdf</code>. Pour chacun des sept critères du classeur (lignes 13 à 19), allez aux pages indiquées en colonne B "
         "et lisez la rubrique « Moyen de test ou de contrôle » : elle dit ce qu'il faut vérifier.",
+        "Cherchez la preuve de chaque critère à l'endroit indiqué :"
+        + tab(["Critère", "Ce qu'il faut vérifier", "Où est la preuve dans le dossier", "Outil pour le contrôler soi-même sur le site"], [
+            ("1.5", "Des objectifs de réduction sont-ils fixés ?", "Pièce 00, entretien « Responsable du site web », question « Comment l'écoconception est-elle organisée ? »", "Aucun : c'est une question à poser"),
+            ("2.3", "Le site reste-t-il utilisable en bas débit ?", "Pièce 06, « Mesures de détail », ligne « Page prête en 3G simulée (s) »", "Navigateur, onglet « Réseau », limitation du débit"),
+            ("4.1", "Une vidéo ou un son démarre-t-il seul ?", "Pièce 06, « Mesures de détail », ligne « Vidéo en lecture automatique »", "Ouvrir la page et regarder"),
+            ("6.1", "Un poids maximal et une limite de requêtes sont-ils fixés par page ?", "Pièce 00, même question que pour 1.5 ; pièce 06 pour le poids et les requêtes constatés", "Aucun pour la limite ; EcoIndex pour le poids"),
+            ("6.2", "Les fichiers sont-ils mis en cache ?", "Pièce 06, « Mesures de détail », ligne « Ressources statiques mises en cache »", "Navigateur, onglet « Réseau », en-tête « Cache-Control » de chaque fichier"),
+            ("6.3", "Les fichiers texte sont-ils compressés ?", "Pièce 06, « Mesures de détail », ligne « Ressources texte compressées »", "Navigateur, onglet « Réseau », en-tête « Content-Encoding » de chaque fichier"),
+            ("8.1", "L'hébergeur a-t-il une démarche environnementale ?", "Pièce 00, entretien « Responsable du site web », question « Quel hébergement ? »", "Aucun : document à demander à l'hébergeur")]),
         "La grille de l'Arcep (<code>2-referentiels/grille-rgesn-officielle-arcep.xlsx</code>) est le tableur que le client remplira pour sa déclaration. Vous n'y saisissez rien. "
         "Elle sert à vérifier la colonne « Priorité » du classeur (colonne « Niveau de priorité » de la grille) : critère 1.5, onglet « 1 Stratégie (1) » ; 2.3, « 2 Spécifications (1) » ; "
         "4.1, « 4 UX UI (1) » ; 6.1 à 6.3, « 6 Frontend » ; 8.1, « 8 Hébergement (1) ».",
@@ -201,8 +229,7 @@ Une cible vient d'un repère publié. Un gain vient d'un calcul que le client pe
             ("Non validé", "Une pièce montre que l'exigence n'est pas remplie : une seule des deux pages en défaut suffit. Une déclaration en entretien compte comme pièce"),
             ("À évaluer", "Aucune pièce ne permet de le dire : la preuve doit venir d'un tiers qui n'a rien fourni. Elle est à demander"),
             ("En cours, Non applicable", "Statuts de la grille de l'Arcep. Ils ne servent pas dans ce TP : la maquette n'est pas en ligne, on juge le site actuel")]),
-        "Le critère 2.3 demande un jugement : le RGESN ne fixe pas de durée de chargement maximale. Lisez dans la pièce 06, « Mesures de détail », le temps de chargement en 3G simulée, "
-        "décidez si le site reste utilisable et écrivez votre raison dans la preuve.",
+        "Le critère 2.3 demande un jugement : le RGESN ne fixe pas de durée de chargement maximale. Décidez si le site reste utilisable avec le temps relevé et écrivez votre raison dans la preuve.",
         "<strong>C et D.</strong> La préconisation est la mise en ligne de la maquette. Lisez son gain en <code>B27</code> et <code>B28</code>."],
         f"Critères non validés (<code>B22</code>) : 6, dont 2 prioritaires (<code>B23</code>) ; à évaluer (<code>B24</code>) : 1. Données non transférées (<code>B27</code>) : {fr(R['web_go'])} Go par mois.",
         "Le TP n'examine que sept des 78 critères du RGESN. Le rapport doit le dire : « 6 critères non validés sur 7 examinés », jamais « sur 78 ».")
@@ -292,6 +319,9 @@ Hypothèse des calculs : le PUE reste à 2,0 tant que les baies ne sont pas conf
 <h2>4. Site web</h2>
 {tab(["Critère", "Priorité", "Statut", "Preuve"], [(c[0], c[2], c[4], c[3]) for c in g["RGESN"]])}
 <p>Gain de la maquette : {fr(R['web_go'])} Go par mois non transférés, {fr(R['web_kg'])} kgCO2e par an (calcul EcoIndex).</p>
+<p>Contrôle avec l'outil en ligne. Analyses faites sur ecoindex.fr le 9 décembre 2026, pages d'accueil du site déployé (<a href="https://www.ecoindex.fr/resultat/?id=7d580c2f-d7e8-46e1-a2bb-cc8ed0e18bae">site actuel</a>, <a href="https://www.ecoindex.fr/resultat/?id=98073b7e-1f46-4e9f-a524-e33e48e5fb1b">maquette</a>) :</p>
+{tab(["Mesure", "Site actuel, pièce 06", "Site actuel, ecoindex.fr", "Maquette, pièce 06", "Maquette, ecoindex.fr"], [("Poids", "15 718 Ko", "11 523 Ko (11,523 Mo)", "36,8 Ko", "37,7 Ko"), ("Requêtes", "42", "42", "13", "13"), ("Éléments de la page", "232", "232", "148", "148"), ("Note EcoIndex", "C", "C (66 sur 100)", "A", "A (89 sur 100)"), ("Émissions par page vue", "1,68 gCO2e", "1,68 gCO2e", "1,22 gCO2e", "1,22 gCO2e")])}
+<p>Seul écart notable : le poids du site actuel. ecoindex.fr compte 914 octets pour la vidéo ; la pièce 06 en compte 4 465,5 Ko. La note ne change pas. Avant la séance, vérifier que les deux adresses répondent : la consigne en dépend.</p>
 <h2>5. Plan d'actions</h2>
 {tab(["N°", "Action", "Repère", "€ par an", "kgCO2e par an", "Investissement", "Effort", "Échéance", "Indicateur et cible"], [
     (a[0], a[1], a[4], fr(a[5]) if a[5] is not None else "non chiffré", fr(a[6]) if a[6] is not None else "non chiffré", fr(a[7]) if a[7] is not None else "non chiffré", a[8], a[9], a[10]) for a in A])}
