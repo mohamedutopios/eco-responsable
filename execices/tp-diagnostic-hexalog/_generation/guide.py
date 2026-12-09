@@ -34,7 +34,7 @@ def html(g):
                   [(r[0], r[1], r[2], f'{r[5]} — <a href="{r[7]}">lien</a>', g["OU"][r[0]]) for r in g["REPERES"]])
     corps = f"""
 <h1>Diagnostic numérique responsable d'HexaLog</h1>
-<p class="s">Travaux pratiques — 3 h 30 — guide de l'apprenant</p>
+<p class="s">Travaux pratiques — 3 h 30 — votre guide de travail</p>
 
 <h2>Votre mission</h2>
 <p>HexaLog, entreprise de logistique de {g['EFFECTIF']} salariés, vous confie le diagnostic de son numérique. La direction générale attend
@@ -55,7 +55,7 @@ Une cible vient d'un repère publié. Un gain vient d'un calcul que le client pe
 {tab(["Dossier ou fichier", "Contenu"], [
     ("<code>1-dossier-entreprise/</code>", "Les documents remis par HexaLog : 00 fiche et entretiens, 01 inventaire du parc, 02 facture d'électricité, 03 relevé de la salle serveurs, 04 devis de l'intégrateur, 05 facture cloud, 06 rapport de mesure du site web, 07 proposition du fournisseur de matériel"),
     ("<code>2-referentiels/</code>", "Les repères et leurs sources, le guide de bonnes pratiques de la MiNumEco (PDF), le RGESN complet (PDF), la grille de déclaration du RGESN (Arcep, tableur)"),
-    ("<code>classeur-diagnostic.xlsx</code>", "Le classeur à compléter. Jaune : à saisir. Gris : formules. Blanc : libellés et repères"),
+    ("<code>classeur-diagnostic.xlsx</code>", "Le classeur à compléter. Jaune : à saisir. Gris : formules. Blanc : libellés et repères. Chaque onglet se termine par une notice : pour chaque chiffre, d'où il vient, comment il est calculé, à quoi il sert"),
     ("<code>modele-rapport-diagnostic.docx</code>", "Le modèle du rapport à remettre")])}
 <h3>Outils utilisés</h3>
 {tab(["Outil", "Usage dans le TP", "Accès"], [
@@ -71,7 +71,7 @@ Une cible vient d'un repère publié. Un gain vient d'un calcul que le client pe
 {tab(["Étape", "Objet", "Durée"], [("0", "Cadrage : lire le dossier et les repères", "15 min"), ("1", "Postes de travail et smartphones", "40 min"),
     ("2", "Salle serveurs", "45 min"), ("3", "Cloud", "30 min"), ("4", "Site web", "30 min"), ("5", "Plan d'actions", "30 min"),
     ("6", "Rapport", "20 min"), ("", "<strong>Total, hors pause</strong>", "<strong>3 h 30</strong>")])}
-<p>Ces durées n'ont pas encore été éprouvées avec un groupe : le formateur les ajuste.</p>
+<p>Ces durées sont indicatives.</p>
 
 <h2>Comment lire les consignes</h2>
 <p>Vous travaillez toujours avec <strong>deux fichiers ouverts</strong> : une pièce du dossier, où vous <strong>lisez</strong> ; le classeur <code>classeur-diagnostic.xlsx</code>, où vous <strong>écrivez</strong>.</p>
@@ -114,6 +114,11 @@ Une cible vient d'un repère publié. Un gain vient d'un calcul que le client pe
         "Vérifiez-en un vous-même : ouvrez le PDF de la MiNumEco à la page 53 et retrouvez la phrase du repère R1.",
         "Ouvrez <code>2-referentiels/reperes-et-sources.html</code> et lisez les cinq règles de lecture en bas de page."],
         "Vous savez dire, pour chaque domaine, quelle pièce contient les données et quels repères s'appliquent.")
+    ex = g["PARC"][0]; exc, exf, exs = g["CIBLES"][ex[0]][0], g["FAB"][ex[0]], g["SURCOUT"][ex[0]]
+    ea, eb = ex[1] / ex[2], ex[1] / exc
+    SV, M = g["SERVEURS"], g["MESURES"]
+    w_zombie, w_hotes = SV[-1][2] * SV[-1][3], g["HOTES_CIBLE"] * g["W_HOTE"]
+    dedies = sum(s[2] for s in SV if s[1] == "Dédié")
     corps += etape(1, "Postes de travail et smartphones", 40, "01 inventaire du parc ; 07 proposition du fournisseur ; entretien Achats", "EcoDiag", "R1, R2, R3", [
         "<strong>A. Données.</strong> Ouvrez la pièce 01, <code>1-dossier-entreprise/01-inventaire-parc.csv</code>. Elle contient quatre lignes (portables, fixes, écrans, smartphones) et trois colonnes de chiffres. "
         "Ouvrez ensuite le classeur <code>classeur-diagnostic.xlsx</code>, onglet « Postes ». Recopiez les chiffres de la pièce dans les cellules jaunes <code>B4:D7</code>, ligne par ligne.",
@@ -128,17 +133,26 @@ Une cible vient d'un repère publié. Un gain vient d'un calcul que le client pe
         "« PC portable – Modèle par défaut », « Écran – Modèle par défaut ». Laissez la quantité de la ligne « Station de travail » à 0. "
         "Avec la liste « ajouter un élément », ajoutez une ligne « Smartphone ».",
         "Saisissez pour chaque ligne la quantité et la durée de vie <strong>actuelle</strong>. L'outil affiche sa règle de calcul : quantité × facteur ÷ durée de vie.",
-        "Relevez pour chaque ligne la valeur de la colonne « kgCO2e/an » (fabrication, transport et fin de vie). Additionnez-les et saisissez le total en <code>B11</code>.",
+        "Relevez pour chaque ligne la valeur de la colonne « kgCO2e/an » (fabrication, transport et fin de vie). Saisissez-la dans le classeur, onglet « Postes », colonne P, sur la ligne du même équipement (<code>P4:P7</code>). Le total se calcule en <code>B11</code>.",
         "Divisez la fabrication annuelle de chaque ligne par (quantité ÷ durée) : vous obtenez l'empreinte d'un équipement. Saisissez en <code>K4:K7</code> la valeur obtenue, arrondie à l'unité. "
         "Elle doit être égale à celle du repère R3 (onglet « Reperes », ligne R3, colonne « Repère »). Si elle diffère, reprenez la saisie dans EcoDiag.",
-        "Remplacez dans EcoDiag les durées actuelles par les durées cibles. Relevez le nouveau total de fabrication et saisissez-le en <code>B12</code>.",
-        "<strong>C et D. Gains.</strong> Lisez les achats évités (colonne I), l'économie brute (colonne J) et les kgCO2e évités (colonne L). La cellule <code>B14</code> compare votre calcul au résultat d'EcoDiag.",
+        "Remplacez dans EcoDiag les durées actuelles par les durées cibles. Relevez de la même façon la valeur de chaque ligne et saisissez-la en colonne Q (<code>Q4:Q7</code>). Le total se calcule en <code>B12</code>.",
+        "<strong>C et D. Gains.</strong> Lisez les achats évités (colonne I), l'économie brute (colonne J) et les kgCO2e évités (colonne L). Le gain en CO2e est calculé deux fois : par le tableau (<code>L8</code>) et par EcoDiag (<code>B13</code>). La cellule <code>B14</code> donne la différence entre les deux, et <code>B15</code> dit si les deux calculs donnent le même gain. Si ce n'est pas le cas, une valeur est mal saisie en K, P ou Q.",
+        "<strong>Comment le classeur calcule ces colonnes (cellules grises), et comment les lire.</strong> Chaque ligne du tableau suit le même calcul :"
+        + tab(["Colonne", "Calcul", "Ce que cela veut dire"], [
+            ("G. Achats par an, actuels", "Nombre ÷ Durée de renouvellement", "Ce que l'entreprise achète aujourd'hui, en moyenne par an, pour renouveler son parc"),
+            ("H. Achats par an, cible", "Nombre ÷ Durée cible", "Ce qu'elle achètera chaque année quand les équipements seront gardés jusqu'à la durée cible"),
+            ("I. Achats évités par an", "G − H", "Équipements qu'on n'achète plus chaque année. 0 si la durée est déjà à la cible"),
+            ("J. Économie brute (€ par an)", "I × Prix d'achat moyen", "Dépense d'achat évitée chaque année, avant le surcoût des garanties longues"),
+            ("L. kgCO2e évités par an", "I × Fabrication par unité (colonne K)", "Émissions de fabrication évitées chaque année"),
+            ("O. Économie nette (€ par an)", "J − H × Surcoût par achat (colonne N)", "Le surcoût de la pièce 07 se paie sur chaque équipement encore acheté. C'est ce gain qui va dans le plan")])
+        + "Le classeur affiche une décimale mais calcule avec la valeur exacte. La ligne 8 est la somme des quatre lignes.",
         "Garder un équipement 5 ans a un coût. Ouvrez la pièce 07, <code>07-proposition-fournisseur-materiel.html</code>, et saisissez dans le classeur, onglet « Postes », cellules <code>N4:N7</code>, le surcoût par équipement acheté (0 pour les écrans, qui ne changent pas). "
         "La colonne O donne l'économie <strong>nette</strong> : économie brute, moins le surcoût payé sur chaque achat. C'est elle qui va dans le plan."],
-        f"Total des achats évités (<code>I8</code>) : {fr(sum(R['evites']), 1)} équipements par an. Économie nette (<code>O8</code>) : {fr(R['net_postes'])} € par an. L'écart en <code>B14</code> est inférieur à 2 kgCO2e.",
+        f"Total des achats évités (<code>I8</code>) : {fr(sum(R['evites']), 1)} équipements par an. Économie nette (<code>O8</code>) : {fr(R['net_postes'])} € par an. Gain en CO2e : {fr(R['kg_postes'], 1)} kgCO2e par an selon le tableau (<code>L8</code>), {fr(R['eco_actuel'] - R['eco_cible'])} selon EcoDiag (<code>B13</code>). Différence (<code>B14</code>) : {fr(R['eco_actuel'] - R['eco_cible'] - R['kg_postes'], 1)} kgCO2e, due aux arrondis d'EcoDiag. <code>B15</code> affiche « Les deux calculs donnent le même gain ».",
         "Le repère R1 parle de <strong>garantie</strong>, pas de durée d'usage. Votre préconisation doit donc dire les deux : garder les ordinateurs 5 ans "
-        "<em>et</em> exiger 5 ans de garantie dans l'appel d'offres de 2027. Même logique pour R2 : les 5 ans de mises à jour courent depuis la sortie du modèle, "
-        "pas depuis l'achat ; l'appel d'offres doit exiger des mises à jour jusqu'à 5 ans après la livraison. "
+        "<em>et</em> exiger 5 ans de garantie dans l'appel d'offres de 2027. Même logique pour R2 : le règlement impose des mises à jour pendant 5 ans après la fin de commercialisation du modèle, "
+        "mais seulement celles que le fabricant produit ; l'appel d'offres doit donc exiger des mises à jour jusqu'à 5 ans après la livraison. "
         "Le surcoût de ces clauses est celui de la pièce 07 : un gain annoncé sans lui serait surestimé.")
     corps += etape(2, "Salle serveurs", 45, "02 facture d'électricité ; 03 relevé de la salle ; 04 devis ; entretien DSI", "Tableur, EcoDiag",
                    "R3, R4, R5, R6, R7, R14, R15", [
@@ -152,12 +166,34 @@ Une cible vient d'un repère publié. Un gain vient d'un calcul que le client pe
         "Toujours dans la pièce 03 : saisissez en <code>B21</code> le nombre de machines virtuelles (colonne « Observation » de la ligne « Hôtes de virtualisation ») "
         "et en <code>B22</code> la consigne de climatisation (rubrique « Refroidissement » de <code>03-releve-salle-serveurs.html</code>).",
         "<strong>B. État actuel.</strong> Lisez les huit indicateurs (lignes 26 à 33). Pour les quatre qui ont un repère (cellules jaunes), rédigez le constat en colonne F : la valeur et le repère.",
-        "<strong>C. Préconisations.</strong> Ouvrez le devis, pièce 04, <code>04-devis-integrateur.html</code>. Saisissez ses engagements et ses prix en <code>B36:B40</code>.",
+        "<strong>C. Préconisations.</strong> C'est vous, consultant, qui préconisez. Une préconisation est une action que vous recommandez à HexaLog, justifiée par un repère et par un gain calculé. "
+        "Pour la salle serveurs, trois actions sont étudiées (lignes 43 à 45) :"
+        + tab(["Action", "Ce qu'il faut pour la chiffrer", "D'où vient l'information"], [
+            ("S1. Arrêter les serveurs sans activité", "Leur puissance", "Relevé, pièce 03 : rien à acheter"),
+            ("S2. Regrouper les serveurs utiles sur moins de machines", "Le nombre de serveurs neufs, leur puissance, leur prix", "Devis, pièce 04"),
+            ("S3. Confiner les baies", "Le PUE après travaux, le prix des travaux", "Devis, pièce 04")]),
+        "<strong>Pourquoi un devis ?</strong> S2 et S3 demandent un achat et des travaux : sans prix ni engagement technique, on ne peut calculer ni le gain ni le temps de retour. "
+        "HexaLog a déjà demandé ce devis à son intégrateur, l'entreprise qui installe et maintient ses serveurs (entretien « DSI », pièce 00). "
+        "Le devis n'est pas une préconisation : c'est l'offre commerciale d'un fournisseur. Votre travail est de dire, lot par lot, si elle se justifie.",
+        "Ouvrez le devis, pièce 04, <code>04-devis-integrateur.html</code>. Saisissez ses engagements (nombre de serveurs hôtes, puissance, PUE) et ses prix en <code>B36:B40</code>.",
         "Acheter des serveurs neufs a une empreinte de fabrication. Dans EcoDiag, ajoutez une ligne « Serveur – Modèle par défaut » : quantité du devis, durée de vie égale à la garantie du devis. "
         "Relevez la valeur en kgCO2e par an et saisissez-la en <code>B41</code>. Le gain en CO2e du regroupement (ligne 44) en est diminué.",
         "Saisissez en <code>B43:B45</code> le repère qui justifie chaque action, sous la forme <code>R4</code>. Cherchez-le dans l'onglet « Reperes », domaine « Serveurs ». "
         "Le confinement s'appuie sur deux repères : celui qui recommande de confiner et celui qui fixe la cible de PUE.",
         "<strong>D. Gains.</strong> Lisez pour chaque action les kWh évités, l'économie, les kgCO2e évités et le temps de retour (lignes 43 à 46).",
+        "<strong>Comment le classeur calcule (cellules grises), et comment lire le résultat.</strong> Une puissance en watts devient une énergie annuelle ainsi : W ÷ 1 000 × 8 760 heures × PUE."
+        + tab(["Cellule", "Calcul", "Ce que cela veut dire"], [
+            ("<code>G4:G10</code> Puissance totale d'une famille", "Nombre × Puissance par serveur", "Ce que consomment, à chaque instant, tous les serveurs de la famille"),
+            ("<code>B26</code> Consommation annuelle de la salle", "Puissance totale (<code>G11</code>) ÷ 1 000 × 8 760 × PUE (<code>B19</code>)", "Électricité des serveurs et de leur refroidissement sur un an"),
+            ("<code>B27</code> Coût annuel", "<code>B26</code> × prix du kWh (<code>B16</code>)", "Ce que la salle coûte en électricité aujourd'hui"),
+            ("<code>B28</code> Émissions annuelles", "<code>B26</code> × facteur d'émission (<code>B20</code>)", "Émissions dues à l'électricité de la salle"),
+            ("<code>B30</code> Part des serveurs virtualisés", "Machines virtuelles ÷ (machines virtuelles + serveurs dédiés)", "Plus elle est haute, plus les serveurs physiques sont partagés. Aucune cible chiffrée publiée : à faire progresser"),
+            ("<code>C43</code> kWh évités, S1", "Puissance des serveurs sans activité (<code>G10</code>) ÷ 1 000 × 8 760 × PUE", "Électricité qui disparaît quand on les éteint"),
+            ("<code>C44</code> kWh évités, S2", "(Puissance totale − serveurs sans activité − hôtes du devis) ÷ 1 000 × 8 760 × PUE", "Écart entre les serveurs utiles d'aujourd'hui et les hôtes neufs qui les remplacent"),
+            ("<code>C45</code> kWh évités, S3", "Puissance des hôtes ÷ 1 000 × 8 760 × (PUE mesuré − PUE du devis)", "Électricité de refroidissement économisée une fois les baies confinées"),
+            ("Colonne D, Économie", "kWh évités × prix du kWh (<code>B16</code>)", "Gain annuel en euros de l'action"),
+            ("Colonne E, kgCO2e évités", "kWh évités × facteur d'émission (<code>B20</code>) ; pour S2, moins la fabrication des hôtes neufs (<code>B41</code>)", "Gain annuel en CO2e, net de la fabrication du matériel acheté"),
+            ("Colonne H, Retour", "Investissement (colonne G) ÷ Économie (colonne D)", "Nombre d'années pour que l'économie rembourse l'investissement. Plus il est court, plus l'action est facile à défendre")]),
         "Lisez la ligne 49 : le relèvement de la consigne est une quatrième action, sans investissement, dont le gain ne peut pas être chiffré avec les pièces fournies."],
         f"PUE mesuré (<code>B19</code>) : {fr(R['pue'], 1)}. Consommation annuelle de la salle (<code>B26</code>) : {fr(R['kwh_actuel'])} kWh.",
         "Les trois gains se calculent dans l'ordre : on arrête d'abord les serveurs sans activité, on regroupe ensuite, on confine enfin. "
@@ -186,7 +222,13 @@ Une cible vient d'un repère publié. Un gain vient d'un calcul que le client pe
         "<strong>D. Gains.</strong> Saisissez la part évitable de chaque constat en <code>D20:D23</code>, <strong>sous forme de formule</strong> pour ne pas arrondir :"
         "<ul><li>hors-production : <code>=1-60/168</code> (heures utiles ÷ heures de la semaine, entretien DSI) ;</li>"
         "<li>surdimensionnée : <code>=1-152/304</code> (tarif de la machine inférieure ÷ tarif actuel, remarque de la facture) ;</li>"
-        "<li>orpheline : <code>=1</code> ;</li><li>rétention : <code>=1-12/30</code> (mois nécessaires ÷ mois conservés, entretien DSI).</li></ul>"],
+        "<li>orpheline : <code>=1</code> ;</li><li>rétention : <code>=1-12/30</code> (mois nécessaires ÷ mois conservés, entretien DSI).</li></ul>",
+        "<strong>Comment le classeur calcule (cellules grises).</strong>"
+        + tab(["Cellule", "Calcul"], [
+            ("<code>C20:C23</code> Coût mensuel concerné", "Somme des coûts mensuels (colonne H) des lignes 4 à 15 qui portent ce constat en colonne K"),
+            ("<code>E20:E23</code> Gain mensuel", "Coût mensuel concerné × Part évitable"),
+            ("<code>F20:F23</code> Gain annuel", "Gain mensuel × 12"),
+            ("<code>E25</code> Part de la facture évitable", "Total des gains mensuels (<code>E24</code>) ÷ total de la facture (<code>H16</code>)")])],
         f"Facture mensuelle (<code>H16</code>) : {fr(R['cloud_total'])} €. Part évitable (<code>E25</code>) : {fr(R['g_cloud_mois'] / R['cloud_total'] * 100)} %.",
         "Hypothèse à écrire dans le rapport : le coût des sauvegardes est proportionnel au nombre de mois conservés. Le gain en CO2e du cloud n'est pas calculé : le fournisseur n'a communiqué aucune donnée d'empreinte. On l'écrit dans les limites du rapport ; on n'invente pas un facteur.")
     ua, um = g.get("URL_SITE_ACTUEL", ""), g.get("URL_SITE_MAQUETTE", "")
@@ -230,7 +272,13 @@ Une cible vient d'un repère publié. Un gain vient d'un calcul que le client pe
             ("À évaluer", "Aucune pièce ne permet de le dire : la preuve doit venir d'un tiers qui n'a rien fourni. Elle est à demander"),
             ("En cours, Non applicable", "Statuts de la grille de l'Arcep. Ils ne servent pas dans ce TP : la maquette n'est pas en ligne, on juge le site actuel")]),
         "Le critère 2.3 demande un jugement : le RGESN ne fixe pas de durée de chargement maximale. Décidez si le site reste utilisable avec le temps relevé et écrivez votre raison dans la preuve.",
-        "<strong>C et D.</strong> La préconisation est la mise en ligne de la maquette. Lisez son gain en <code>B27</code> et <code>B28</code>."],
+        "<strong>C et D.</strong> La préconisation est la mise en ligne de la maquette. Lisez son gain en <code>B27</code> et <code>B28</code>.",
+        "<strong>Comment le classeur calcule ces deux gains.</strong> Pour chaque page : écart entre le site actuel et la maquette, multiplié par les pages vues par mois (ligne 9)."
+        + tab(["Cellule", "Calcul", "Ce que cela veut dire"], [
+            ("<code>B27</code> Données non transférées (Go par mois)", "(écart de poids de l'accueil × pages vues + écart de poids du suivi × pages vues) ÷ 1 024 ÷ 1 024, pour passer des Ko aux Go",
+             "Volume de données que le site n'enverrait plus chaque mois avec la maquette"),
+            ("<code>B28</code> Émissions évitées (kgCO2e par an)", "(écart d'émissions par page de l'accueil × pages vues + écart du suivi × pages vues) × 12 mois ÷ 1 000, pour passer des grammes aux kilogrammes",
+             "Gain annuel en CO2e de la refonte, selon la méthode EcoIndex")])],
         f"Critères non validés (<code>B22</code>) : 6, dont 2 prioritaires (<code>B23</code>) ; à évaluer (<code>B24</code>) : 1. Données non transférées (<code>B27</code>) : {fr(R['web_go'])} Go par mois.",
         "Le TP n'examine que sept des 78 critères du RGESN. Le rapport doit le dire : « 6 critères non validés sur 7 examinés », jamais « sur 78 ».")
     corps += etape(5, "Plan d'actions", 30, "Entretiens : direction générale, DSI", "Tableur", "Tous", [
@@ -291,6 +339,7 @@ def corrige(g):
     corps = f"""
 <h1>Corrigé chiffré — diagnostic d'HexaLog</h1>
 <p class="s">Réservé au formateur. Valeurs calculées par le générateur et identiques à celles du classeur corrigé.</p>
+<p>Les durées par étape du guide n'ont pas encore été éprouvées avec un groupe : à ajuster en séance.</p>
 <h2>1. Postes</h2>
 {tab(["Type", "Durée actuelle", "Durée cible", "Repère", "Justification", "Achats évités par an", "€ bruts par an", "Surcoût par achat (pièce 07)", "€ nets par an", "kgCO2e par an"], postes)}
 <p>Total : {fr(sum(R['evites']), 1)} achats évités, {fr(R['eur_postes'])} € bruts, {fr(R['net_postes'])} € nets et {fr(R['kg_postes'])} kgCO2e par an.

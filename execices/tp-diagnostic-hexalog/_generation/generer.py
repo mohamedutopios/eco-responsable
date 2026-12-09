@@ -115,9 +115,9 @@ REPERES = [
     ("R1", "Postes", "Durée de garantie à exiger à l'achat, pour tous les matériels : 5 ans au minimum, 7 ans dans l'idéal",
      5, "ans", MINUMECO + ", fiche e.2, p. 53 : « aux garanties longues (a minima 5, idéalement 7 ans) pour tous les matériels »",
      "Référentiel public", URL_MIN),
-    ("R2", "Postes", "Smartphones : mises à jour du système fournies pendant au moins 5 ans après la mise sur le marché ; "
-     "pièces de rechange pendant au moins 7 ans. S'applique aux modèles mis sur le marché depuis le 20 juin 2025",
-     5, "ans", "Règlement (UE) 2023/1670, annexe II, partie B, points 1.1 et 1.2 ; article 10", "Règlement européen", URL_1670),
+    ("R2", "Postes", "Smartphones : mises à jour du système fournies pendant au moins 5 ans après la fin de la mise sur le marché du modèle ; "
+     "pièces de rechange pendant au moins 7 ans après cette même date. S'applique aux modèles mis sur le marché depuis le 20 juin 2025",
+     5, "ans", "Règlement (UE) 2023/1670, annexe II, partie B, points 1.1 et 1.2, dans sa version rectifiée le 20 novembre 2023 ; article 10", "Règlement européen", URL_1670),
     ("R3", "Postes", "Empreinte de fabrication d'un équipement : ordinateur portable 260, ordinateur fixe 300, écran 430, smartphone 63, serveur 1 300",
      None, "kgCO2e par unité", "Outil EcoDiag (CNRS, GDS EcoInfo), version 2025-09-01, modèles par défaut ; valeurs affichées par l'outil le 9 décembre 2026",
      "Outil du métier", URL_ECODIAG),
@@ -172,7 +172,7 @@ def pages(n):
 # où vérifier chaque repère soi-même : fichier fourni et emplacement, ou outil et manipulation
 OU = {
     "R1": f"Fichier fourni {PDF}, page 53 du PDF, fiche e.2, liste « Un achat responsable se traduit par un choix de matériels »",
-    "R2": "En ligne seulement (EUR-Lex, lien ci-contre) : annexe II, partie B, point 1.2, 6) a) pour les mises à jour ; point 1.1, 1) a) pour les pièces ; article 10 pour la date",
+    "R2": "En ligne seulement (EUR-Lex, lien ci-contre) : annexe II, partie B, point 1.2, 6) a) pour les mises à jour, à lire avec le rectificatif du 20 novembre 2023 (« date de fin de mise sur le marché ») ; point 1.1, 1) a) pour les pièces ; article 10 pour la date",
     "R3": "Dans EcoDiag, méthode « Par liste d'inventaire (stock) » : saisir une quantité de 1 sur chaque ligne et choisir « unité » dans l'en-tête "
           "de la colonne « kgCO2e » ; l'outil affiche 260, 300, 430, 63 et, pour la ligne « Serveur – Modèle par défaut », 1 300. Les données de l'outil sont publiées : "
           "gitlab.inria.fr/ecodiag/ecodiag-lib, fichier src/devices.js",
@@ -196,7 +196,7 @@ CIBLES = {
     "Ordinateur portable": (5, "R1", "Garantie de 5 ans exigée à l'achat : l'ordinateur reste couvert pendant toute sa durée d'usage"),
     "Ordinateur fixe": (5, "R1", "Même raisonnement que pour les portables"),
     "Écran": (5, "R1", "Déjà gardés 5 ans : durée égale au repère, aucune action"),
-    "Smartphone": (5, "R2", "Mises à jour dues 5 ans après la mise sur le marché du modèle : cible tenable si l'appel d'offres exige des mises à jour jusqu'à 5 ans après la livraison"),
+    "Smartphone": (5, "R2", "Mises à jour dues au moins 5 ans après la fin de la mise sur le marché du modèle : un smartphone acheté pendant que son modèle est commercialisé reste mis à jour au moins 5 ans"),
 }
 # relevés de l'outil EcoDiag (exécuté le 9 décembre 2026 avec ce parc), fabrication par ligne, kgCO2e par an
 ECODIAG_ACTUEL = {"Ordinateur portable": 29467, "Ordinateur fixe": 18000, "Écran": 36120, "Smartphone": 5040}
@@ -506,9 +506,10 @@ téléchargé sur arcep.fr le 9 décembre 2026, non modifié. Les numéros de pa
 <h2>Cinq règles de lecture</h2>
 <ul><li>Le repère R1 porte sur la <strong>garantie</strong>. Le raisonnement du consultant est le suivant : un matériel acheté avec 5 ans de garantie
 peut être gardé 5 ans sans risque de panne non couverte. La cible de 5 ans vient de là.</li>
-<li>Le repère R2 ne vaut que pour les smartphones mis sur le marché depuis le 20 juin 2025, et les 5 ans courent à partir de la mise sur le marché
-du <strong>modèle</strong>, pas de l'achat. Un modèle acheté deux ans après sa sortie n'a plus que trois ans de mises à jour dues. La cible de 5 ans
-suppose donc une clause dans l'appel d'offres : mises à jour fournies jusqu'à 5 ans après la livraison.</li>
+<li>Le repère R2 ne vaut que pour les smartphones mis sur le marché depuis le 20 juin 2025, et les 5 ans courent à partir de la <strong>fin</strong> de la mise sur le marché
+du modèle (rectificatif du 20 novembre 2023 ; la première version française écrivait « mise sur le marché »). Un smartphone acheté pendant que son modèle est commercialisé
+reste donc mis à jour au moins 5 ans. Le texte n'oblige le fabricant à diffuser que les mises à jour qu'il produit : la clause de l'appel d'offres
+(mises à jour fournies jusqu'à 5 ans après la livraison) reste utile pour en faire un engagement du fournisseur.</li>
 <li>Le repère R6 est écrit pour le choix d'un hébergeur. Il est appliqué ici, par transposition, à la salle interne d'HexaLog : on l'écrit dans le rapport.</li>
 <li>Le repère R10 vise une architecture qui adapte ses ressources au besoin. Réduire la taille d'une machine sous-utilisée en est l'application la plus simple.</li>
 <li>Le repère R15 ne sert qu'à vérifier que le prix tiré de la facture est plausible. Le calcul utilise le prix de la facture.</li></ul>"""),
@@ -520,6 +521,10 @@ BLEU, JAUNE, GRIS = "0B4F5C", "FFF4BF", "EEF1F3"
 FIN = Side(style="thin", color="B8C2C8")
 BORD = Border(left=FIN, right=FIN, top=FIN, bottom=FIN)
 NB, DEC1, DEC2, DEC3, PCT, EUR = "#,##0", "#,##0.0", "#,##0.00", "0.000", "0.0%", '#,##0 "€"'
+
+
+from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.hyperlink import Hyperlink
 
 
 class Feuille:
@@ -561,6 +566,25 @@ class Feuille:
         self.ws[ref] = f
         self._style(self.ws[ref], GRIS, bold, fmt)
 
+    def notice(self, ligne, plages, lignes, entetes=None):
+        """Bloc d'explication en bas d'onglet : pour chaque chiffre, d'où il vient, comment il est calculé, à quoi il sert."""
+        ws = self.ws
+        entetes = entetes or ["Cellule et chiffre", "D'où il vient", "Comment il est calculé", "À quoi il sert"]
+        ws.cell(ligne, 1, "Notice de l'onglet : d'où vient chaque chiffre, comment il est calculé, à quoi il sert").font = Font(bold=True, size=12, color=BLEU)
+        larg = [sum(ws.column_dimensions[get_column_letter(c)].width or 10 for c in range(a, b + 1)) for a, b in plages]
+        for k, lig in enumerate([entetes] + lignes):
+            r = ligne + 1 + k
+            for (a, b), txt in zip(plages, lig):
+                for c in range(a, b + 1):
+                    self._style(ws.cell(r, c), BLEU if k == 0 else None, k == 0, color="FFFFFF" if k == 0 else None)
+                ws.cell(r, a, txt)
+                if b > a:
+                    ws.merge_cells(start_row=r, start_column=a, end_row=r, end_column=b)
+            ws.row_dimensions[r].height = 6 + 15 * max(-(-len(str(x)) // max(1, int(w * 1.05))) for x, w in zip(lig, larg))
+        ws["A1"] = f"{ws['A1'].value} — explication de chaque chiffre : notice en bas de l'onglet, ligne {ligne}"
+        ws["A1"].hyperlink = Hyperlink(ref="A1", location=f"'{ws.title}'!A{ligne}")
+        ws["A1"].font = Font(bold=True, size=14, color=BLEU)
+
     def liste(self, plage, valeurs):
         dv = DataValidation(type="list", formula1='"' + ",".join(valeurs) + '"', allow_blank=True)
         dv.showErrorMessage = False
@@ -590,6 +614,15 @@ def classeur(corrige):
         ("Un repère se saisit sous la forme R1. Si une action s'appuie sur deux repères : R6, R7.", False),
         ("", False),
         ("Ordre de travail : Reperes (lecture), Postes, Serveurs, Cloud, SiteWeb, Plan.", False),
+        ("", False),
+        ("Comprendre un chiffre", True),
+        ("Chaque onglet se termine par une notice. Pour chaque cellule, elle dit trois choses : d'où vient le chiffre (pièce du dossier, outil, repère ou calcul), "
+         "comment il est calculé (avec un exemple), à quoi il sert (cellule ou document qui le reprend). Le titre de l'onglet, en A1, indique la ligne de la notice ; un clic dessus y conduit.", False),
+        ("", False),
+        ("Comment les onglets s'enchaînent", True),
+        ("Reperes : valeurs publiées. Le facteur d'émission (R14) est repris par l'onglet Serveurs ; les autres repères servent de cibles ou de justifications.", False),
+        ("Postes, Serveurs, Cloud, SiteWeb : chaque onglet part des pièces de l'entreprise, compare aux repères et calcule un gain par action.", False),
+        ("Plan : reprend par formule le gain en euros, le gain en kgCO2e et l'investissement de chaque action. Ses totaux vont dans le rapport de diagnostic.", False),
     ], 1):
         ws0.cell(i, 1, t).font = Font(bold=g, size=14 if g else 11, color=BLEU if g else "000000")
         ws0.cell(i, 1).alignment = Alignment(wrap_text=True, vertical="top")
@@ -608,7 +641,9 @@ def classeur(corrige):
     p.entetes(3, ["Type d'équipement", "Nombre", "Durée de renouvellement (ans)", "Prix d'achat moyen (€ HT)", "Durée cible (ans)", "Repère n°",
                   "Achats par an, actuels", "Achats par an, cible", "Achats évités par an", "Économie brute (€ par an)",
                   "Fabrication (kgCO2e par unité)", "kgCO2e évités par an", "Constat",
-                  "Surcoût par achat (€ HT), pièce 07", "Économie nette (€ par an)"])
+                  "Surcoût par achat (€ HT), pièce 07", "Économie nette (€ par an)",
+                  "EcoDiag : fabrication, durées actuelles (kgCO2e par an)", "EcoDiag : fabrication, durées cibles (kgCO2e par an)"])
+    p.ws.column_dimensions["P"].width = 20; p.ws.column_dimensions["Q"].width = 20
     for i, eq in enumerate(PARC, 4):
         p.pre(f"A{i}", eq[0])
         p.saisie(f"B{i}", eq[1], NB); p.saisie(f"C{i}", eq[2], NB); p.saisie(f"D{i}", eq[3], EUR)
@@ -622,14 +657,17 @@ def classeur(corrige):
         p.formule(f"M{i}", si([f"C{i}", f"E{i}"], f'IF(C{i}>=E{i},"Conforme au repère","Écart : "&(E{i}-C{i})&" an(s)")'))
         p.saisie(f"N{i}", SURCOUT[eq[0]], EUR)
         p.formule(f"O{i}", si([f"J{i}", f"H{i}", f"N{i}"], f"J{i}-H{i}*N{i}"), EUR)
+        p.saisie(f"P{i}", ECODIAG_ACTUEL[eq[0]], NB); p.saisie(f"Q{i}", ECODIAG_CIBLE[eq[0]], NB)
     p.pre("A8", "Total", bold=True)
     for col, fmt in (("I", DEC1), ("J", EUR), ("L", NB), ("O", EUR)):
-        p.formule(f"{col}8", si([f"{col}4", f"{col}5", f"{col}6", f"{col}7"], f"SUM({col}4:{col}7)"), fmt, True)
-    p.titre("A10", "Contrôle avec l'outil EcoDiag (fabrication, kgCO2e par an)")
-    p.pre("A11", "Fabrication, situation actuelle (relevé EcoDiag)"); p.saisie("B11", R["eco_actuel"], NB)
-    p.pre("A12", "Fabrication, durées cibles (relevé EcoDiag)"); p.saisie("B12", R["eco_cible"], NB)
-    p.pre("A13", "Gain selon EcoDiag"); p.formule("B13", si(["B11", "B12"], "B11-B12"), NB)
-    p.pre("A14", "Écart avec le calcul du tableau (attendu : moins de 2)"); p.formule("B14", si(["B13", "L8"], "B13-L8"), DEC1)
+        p.formule(f"{col}8", f'=IF(COUNT({col}4:{col}7)=0,"",SUM({col}4:{col}7))', fmt, True)   # somme dès qu'une ligne est remplie
+    p.titre("A10", "Contrôle : le gain en CO2e du tableau (L8) est-il le même que celui de l'outil EcoDiag ?")
+    p.pre("A11", "1. Fabrication du parc aux durées actuelles, selon EcoDiag (kgCO2e par an) = somme de P4:P7"); p.formule("B11", '=IF(COUNT(P4:P7)=0,"",SUM(P4:P7))', NB)
+    p.pre("A12", "2. Fabrication du parc aux durées cibles, selon EcoDiag (kgCO2e par an) = somme de Q4:Q7"); p.formule("B12", '=IF(COUNT(Q4:Q7)=0,"",SUM(Q4:Q7))', NB)
+    p.pre("A13", "3. Gain selon EcoDiag (kgCO2e par an) = ligne 1 − ligne 2"); p.formule("B13", si(["B11", "B12"], "B11-B12"), NB)
+    p.pre("A14", "4. Différence entre le gain selon EcoDiag (B13) et le gain du tableau (L8), en kgCO2e par an"); p.formule("B14", si(["B13", "L8"], "B13-L8"), DEC1)
+    p.pre("A15", "5. Verdict"); p.formule("B15", '=IF(B14="","",IF(ABS(B14)<=4,"Les deux calculs donnent le même gain","Différence anormale : vérifiez les valeurs saisies en K, P et Q"))')
+    p.ws.merge_cells("B15:F15")
 
     # ── Serveurs
     s = Feuille(wb, "Serveurs", "2. Salle serveurs", [46, 14, 14, 16, 16, 34, 14], corrige)
@@ -691,7 +729,7 @@ def classeur(corrige):
     s.formule("E44", si(["C44", "B41"], "C44*B20-B41"), NB)        # électricité évitée, moins la fabrication des hôtes neufs
     s.pre("A46", "Total", bold=True)
     for col, fmt in (("C", NB), ("D", EUR), ("E", NB), ("G", EUR)):
-        s.formule(f"{col}46", si([f"{col}43", f"{col}44", f"{col}45"], f"SUM({col}43:{col}45)"), fmt, True)
+        s.formule(f"{col}46", f'=IF(COUNT({col}{44 if col == "G" else 43}:{col}45)=0,"",SUM({col}43:{col}45))', fmt, True)   # G43 vaut 0 par construction : on attend le devis
     s.formule("H46", si(["D46", "G46"], "G46/D46"), DEC1, True)
     s.pre("A47", "Consommation annuelle après les trois actions (kWh)"); s.formule("C47", si(["B26", "C46"], "B26-C46"), NB)
 
@@ -716,7 +754,7 @@ def classeur(corrige):
         c.formule(f"E{i}", si([f"C{i}", f"D{i}"], f"C{i}*D{i}"), EUR); c.formule(f"F{i}", si([f"E{i}"], f"E{i}*12"), EUR)
     c.pre("A24", "Total", bold=True)
     for col in "CEF":
-        c.formule(f"{col}24", si([f"{col}20", f"{col}21", f"{col}22", f"{col}23"], f"SUM({col}20:{col}23)"), EUR, True)
+        c.formule(f"{col}24", f'=IF(COUNT({col}20:{col}23)=0,"",SUM({col}20:{col}23))', EUR, True)
     c.pre("A25", "Part de la facture évitable"); c.formule("E25", si(["E24", "H16"], "E24/H16"), PCT)
     c.pre("A26", "Ressources sans étiquette de propriétaire"); c.formule("E26", si(["A4", "A15"], "COUNTBLANK(I4:I15)"), NB)
 
@@ -775,6 +813,107 @@ def classeur(corrige):
     for col, fmt in (("F", EUR), ("G", NB), ("H", EUR)):
         pl.formule(f"{col}16", si(deps_tot, f"SUM({col}4:{col}15)"), fmt, True)
     pl.pre("B18", "Gain des actions à effort faible (€ par an)"); pl.formule("F18", si(deps_tot, 'SUMIF(I4:I15,"Faible",F4:F15)'), EUR)
+
+    # ── Notices : d'où vient chaque chiffre, comment il est calculé, à quoi il sert
+    SAISI = "Saisi tel quel, sans calcul"
+    ex = (lambda s: s) if corrige else (lambda s: "")   # exemples chiffrés : dans le corrigé seulement
+    x = PARC[0]; xc, xa, xb = CIBLES[x[0]][0], PARC[0][1] / PARC[0][2], PARC[0][1] / CIBLES[PARC[0][0]][0]
+    r.notice(len(REPERES) + 6, [(1, 5), (6, 6), (7, 7)], [
+        ("Colonnes A à C — numéro, domaine et texte du repère", "Texte ou outil publié, cité en colonne F « Source exacte ». La colonne G « Où le vérifier » donne le fichier et la page",
+         "Le numéro (R1 à R16) se saisit dans les onglets pour justifier une cible ou une action. Les numéros sont propres à ce TP"),
+        ("Colonne D — valeur chiffrée du repère, colonne E — unité", "Même source que le repère. Aucun calcul dans cet onglet",
+         "Cible à laquelle on compare l'entreprise : durée cible (R1, R2), PUE (R6), consigne (R7), cibles d'une page web (R12)"),
+        (f"Ligne R3 — fabrication d'un équipement (kgCO2e par unité)", "Outil EcoDiag, valeurs des modèles par défaut", "Se saisit dans l'onglet Postes, colonne K, et sert à calculer le CO2e évité"),
+        (f"Ligne R14 — facteur d'émission de l'électricité ({str(FE_ELEC).replace('.', ',')} kgCO2e/kWh)", "Base Carbone de l'ADEME, mix moyen 2024",
+         "Repris automatiquement par l'onglet Serveurs, cellule B20 : convertit les kWh en kgCO2e"),
+        ("Ligne R15 — prix moyen de l'électricité", "Statistique publique (SDES)", "Sert seulement à contrôler le prix calculé à partir de la facture (Serveurs, B16). Il ne le remplace pas"),
+    ], ["Colonne ou ligne", "D'où vient l'information", "À quoi elle sert"])
+
+    p.notice(17, [(1, 3), (4, 6), (7, 10), (11, 15)], [
+        ("B4:D7 — nombre, durée de renouvellement, prix d'achat moyen", "Pièce 01, inventaire du parc", SAISI, "Base de tous les calculs de l'onglet"),
+        ("E4:E7 — durée cible ; F4:F7 — repère", "Onglet Reperes : R1 (ordinateurs, écrans), R2 (smartphones)", "Saisi : la valeur du repère", "Fixe l'objectif ; sert à calculer les achats cible (colonne H)"),
+        ("G4:G7 — achats par an, actuels", "Calcul", f"Nombre ÷ Durée de renouvellement" + ex(f". Exemple, portables : {fr(x[1])} ÷ {x[2]} = {fr(xa, 1)}"),
+         "Ce que l'entreprise achète aujourd'hui, en moyenne par an, pour renouveler son parc"),
+        ("H4:H7 — achats par an, cible", "Calcul", f"Nombre ÷ Durée cible" + ex(f". Exemple, portables : {fr(x[1])} ÷ {xc} = {fr(xb, 1)}"), "Ce qu'elle achètera une fois la durée cible atteinte. Sert aux colonnes I et O"),
+        ("I4:I7 — achats évités par an", "Calcul", f"Achats actuels − achats cible (G − H)" + ex(f". Exemple, portables : {fr(xa, 1)} − {fr(xb, 1)} = {fr(xa - xb, 1)}"), "Sert à calculer l'économie (J) et le CO2e évité (L)"),
+        ("J4:J7 — économie brute (€ par an)", "Calcul", f"Achats évités × prix d'achat (I × D)" + ex(f". Exemple, portables : {fr(xa - xb, 1)} × {fr(x[3])} = {fr((xa - xb) * x[3])} €"), "Dépense d'achat évitée, avant surcoût. Sert à la colonne O"),
+        ("K4:K7 — fabrication (kgCO2e par unité)", "Outil EcoDiag (repère R3)", SAISI, "Sert à calculer le CO2e évité (L)"),
+        ("L4:L7 — kgCO2e évités par an", "Calcul", f"Achats évités × fabrication par unité (I × K)" + ex(f". Exemple, portables : {fr(xa - xb, 1)} × {FAB[x[0]]} = {fr((xa - xb) * FAB[x[0]])}"),
+         "Gain en CO2e repris dans l'onglet Plan : action P1 (lignes 4 et 5), action P2 (ligne 7)"),
+        ("M4:M7 — constat", "Calcul", "Compare la durée actuelle (C) à la durée cible (E) : « Conforme au repère » ou l'écart en années", "Constat à citer dans le rapport, rubrique « état actuel »"),
+        ("N4:N7 — surcoût par achat (€ HT)", "Pièce 07, proposition du fournisseur", SAISI, "Coût à payer pour tenir la durée cible. Sert à la colonne O"),
+        ("O4:O7 — économie nette (€ par an)", "Calcul", f"Économie brute − achats cible × surcoût (J − H × N)" + ex(f". Exemple, portables : {fr((xa - xb) * x[3])} − {fr(xb, 1)} × {SURCOUT[x[0]]} = {fr((xa - xb) * x[3] - xb * SURCOUT[x[0]])} €"),
+         "Gain en euros repris dans l'onglet Plan : action P1 (lignes 4 et 5), action P2 (ligne 7)"),
+        ("Ligne 8 — totaux", "Calcul", "Somme des lignes 4 à 7, affichée dès qu'une ligne est remplie", "Points de contrôle du guide (I8 et O8)"),
+        ("P4:P7, Q4:Q7 — fabrication selon EcoDiag, par équipement, aux durées actuelles puis aux durées cibles", "Outil EcoDiag, colonne « kgCO2e/an » de la ligne du même équipement", SAISI, "Servent aux sommes B11 et B12"),
+        ("B11, B12 — fabrication totale selon EcoDiag", "Calcul", "B11 = somme de P4:P7 ; B12 = somme de Q4:Q7", "Contrôle du calcul du tableau par un outil indépendant"),
+        ("B13 — gain en CO2e selon EcoDiag", "Calcul", f"B11 − B12" + ex(f" : {fr(R['eco_actuel'])} − {fr(R['eco_cible'])} = {fr(R['eco_actuel'] - R['eco_cible'])}"), "Deuxième calcul du même gain que L8, fait par un outil extérieur au classeur"),
+        ("B14 — différence entre les deux calculs du gain", "Calcul", f"B13 − L8" + ex(f" : {fr(R['eco_actuel'] - R['eco_cible'])} − {fr(R['kg_postes'], 1)} = {fr(R['eco_actuel'] - R['eco_cible'] - R['kg_postes'], 1)}"),
+         "Preuve que le gain en CO2e du tableau est juste : deux calculs indépendants donnent le même résultat. La différence n'est pas exactement 0 parce qu'EcoDiag affiche des valeurs arrondies à l'unité"),
+        ("B15 — verdict", "Calcul", "Si la différence est de 4 kgCO2e ou moins : même gain. 4 = 8 valeurs relevées dans EcoDiag × 0,5 d'arrondi au plus par valeur",
+         "Au-delà de 4, une valeur est mal saisie en K, P ou Q : la corriger avant de reporter le gain dans le plan"),
+    ])
+    s.ws.column_dimensions["I"].width = 30
+    s.notice(52, [(1, 1), (2, 4), (5, 6), (7, 9)], [
+        ("A4:F10 — relevé des serveurs par famille", "Pièce 03, relevé de la salle serveurs", SAISI, "Base des calculs de puissance"),
+        ("G4:G10 — puissance totale de la famille (W)", "Calcul", f"Nombre × puissance par serveur (C × D)" + ex(f". Exemple, ligne 10 : {SERVEURS[-1][2]} × {SERVEURS[-1][3]} = {fr(SERVEURS[-1][2] * SERVEURS[-1][3])} W"), "Sert à la consommation (B26) et aux gains S1 et S2"),
+        ("C11, E11, G11 — totaux", "Calcul", "C11 et G11 : sommes. E11 : moyenne des processeurs pondérée par le nombre de serveurs", "G11 sert à B26 ; E11 à B31 ; C11 à B30"),
+        ("B14, B15 — kWh et montant hors TVA de la facture", "Pièce 02, facture d'électricité", SAISI, "Servent à calculer le prix du kWh (B16)"),
+        ("B16 — prix du kWh (€ HT)", "Calcul", f"Montant ÷ kWh (B15 ÷ B14)" + ex(f" : {fr(FACT_HT, 2)} ÷ {fr(FACT_KWH)} = {fr(R['prix_kwh'], 2)} €"), "Convertit tous les kWh en euros (B27 et colonne D). À comparer au repère R15"),
+        ("B17, B18 — énergie des serveurs seuls, énergie de la salle", "Pièce 03, relevé des compteurs", SAISI, "Servent à calculer le PUE (B19)"),
+        ("B19 — PUE mesuré", "Calcul", f"Énergie de la salle ÷ énergie des serveurs (B18 ÷ B17)" + ex(f" : {fr(KWH_SALLE)} ÷ {fr(KWH_PDU)} = {fr(R['pue'], 1)}"), "Multiplie la consommation des serveurs pour obtenir celle de la salle. À comparer au repère R6"),
+        ("B20 — facteur d'émission (kgCO2e/kWh)", "Onglet Reperes, repère R14, repris automatiquement", "Aucun calcul", "Convertit les kWh en kgCO2e (B28 et colonne E)"),
+        ("B21, B22 — machines virtuelles, consigne de climatisation", "Pièce 03", SAISI, "B21 sert à B30 ; B22 à B33"),
+        ("B26 — consommation annuelle de la salle (kWh)", "Calcul", f"Puissance totale ÷ 1 000 × 8 760 heures × PUE (G11 ÷ 1 000 × 8 760 × B19)" + ex(f" : {fr(R['w_total'])} ÷ 1 000 × 8 760 × {fr(R['pue'], 1)} = {fr(R['kwh_actuel'])}"),
+         "État actuel, à citer dans le rapport. Base de C47"),
+        ("B27 — coût annuel ; B28 — émissions annuelles", "Calcul", "B27 = B26 × prix du kWh (B16) ; B28 = B26 × facteur d'émission (B20)", "État actuel en euros et en kgCO2e, à citer dans le rapport"),
+        ("B29 à B33 — PUE, part virtualisée, processeurs, serveurs sans activité, consigne", "Calcul",
+         f"Reprises des cellules du haut. B30 = machines virtuelles ÷ (machines virtuelles + serveurs dédiés)" + ex(f" : {VM} ÷ ({VM} + {sum(v[2] for v in SERVEURS if v[1] == 'Dédié')}) = {fr(R['virtu'] * 100)} %"),
+         "À comparer aux repères de la colonne C ; le constat se rédige en colonne F et se cite dans le rapport"),
+        ("B36:B40 — hôtes, puissance, PUE et prix du devis", "Pièce 04, devis de l'intégrateur", SAISI, "Servent aux gains S2 et S3 et aux investissements (colonne G)"),
+        ("B41 — fabrication des hôtes neufs (kgCO2e par an)", "Outil EcoDiag : 6 serveurs, durée de vie 5 ans", SAISI, "Déduit du gain en CO2e de l'action S2 (E44)"),
+        ("C43 — kWh évités, S1", "Calcul", f"Puissance des serveurs sans activité ÷ 1 000 × 8 760 × PUE (G10 ÷ 1 000 × 8 760 × B19)" + ex(f" = {fr(R['kwh_s1'])}"), "Base de l'économie et du CO2e de S1"),
+        ("C44 — kWh évités, S2", "Calcul", f"(Puissance totale − serveurs sans activité − hôtes du devis) ÷ 1 000 × 8 760 × PUE" + ex(f" = {fr(R['kwh_s2'])}"), "Base de l'économie et du CO2e de S2"),
+        ("C45 — kWh évités, S3", "Calcul", f"Puissance des hôtes ÷ 1 000 × 8 760 × (PUE mesuré − PUE du devis)" + ex(f" = {fr(R['kwh_s3'])}"), "Base de l'économie et du CO2e de S3"),
+        ("D43:D45 — économie (€ par an)", "Calcul", "kWh évités × prix du kWh (C × B16)", "Gain en euros repris dans l'onglet Plan (S1, S2, S3)"),
+        ("E43:E45 — kgCO2e évités par an", "Calcul", "kWh évités × facteur d'émission (C × B20). Pour S2 : moins la fabrication des hôtes neufs (B41)", "Gain en CO2e repris dans l'onglet Plan (S1, S2, S3)"),
+        ("G43:G45 — investissement (€ HT)", "0 pour S1 (simple arrêt) ; devis pour S2 (B39) et S3 (B40)", "Aucun calcul", "Repris dans l'onglet Plan ; sert au temps de retour"),
+        ("H43:H45 — retour (années)", "Calcul", "Investissement ÷ économie annuelle (G ÷ D)", "Argument pour le décideur, à citer dans le rapport"),
+        ("Ligne 46 — totaux ; C47 — consommation après les trois actions", "Calcul", "Sommes des lignes 43 à 45 ; C47 = B26 − C46", "Point de contrôle du guide ; situation cible à citer dans le rapport"),
+    ])
+    c.notice(29, [(1, 3), (4, 5), (6, 9), (10, 11)], [
+        ("A4:J15 — lignes de la facture", "Pièce 05, facture cloud", SAISI, "Base du tri et des gains"),
+        ("K4:K15 — constat de chaque ligne", "Votre jugement, selon la règle de tri du guide (étape 3)", "Choix dans la liste", "Classe chaque ligne ; sert à la somme par constat (C20:C23)"),
+        ("H16 — total de la facture (€ par mois)", "Calcul", "Somme des coûts mensuels (H4:H15)", "Sert à la part évitable (E25)"),
+        ("B20:B23 — repère de chaque action", "Onglet Reperes (R8 à R11)", SAISI, "Justifie l'action dans le plan et le rapport"),
+        ("C20:C23 — coût mensuel concerné (€)", "Calcul", "Somme des coûts (colonne H) des lignes qui portent ce constat en colonne K", "Montant sur lequel porte l'action"),
+        ("D20:D23 — part évitable", "Entretien avec la DSI et remarques de la facture (pièce 00 et pièce 05)", "Saisie sous forme de formule, par exemple =1-60/168 : part des heures où la ressource ne sert pas", "Part du coût que l'action supprime"),
+        ("E20:E23 — gain mensuel ; F20:F23 — gain annuel", "Calcul", "E = coût concerné × part évitable (C × D) ; F = E × 12", "F est repris dans l'onglet Plan : actions C1 à C4"),
+        ("Ligne 24 — totaux ; E25 — part de la facture évitable", "Calcul", "Sommes ; E25 = total des gains mensuels ÷ total de la facture (E24 ÷ H16)", "Point de contrôle du guide ; chiffre clé du rapport"),
+        ("E26 — ressources sans étiquette de propriétaire", "Calcul", "Nombre de cellules vides en colonne I, lignes 4 à 15", "Constat de l'action C3 ; indicateur de suivi (cible : 0)"),
+    ])
+    w.ws.column_dimensions["G"].width = 50
+    w.notice(31, [(1, 1), (2, 3), (4, 6), (7, 7)], [
+        ("B4:C9 et E4:F9 — mesures du site actuel et de la maquette", "Pièce 06, rapport de mesure (méthode EcoIndex)", SAISI, "État actuel et base des deux gains"),
+        ("D4:D6 — cibles d'une page", "Onglet Reperes, R12 (cibles affichées par ecoindex.fr)", "Valeurs fixes", "À comparer aux colonnes B et C : la page dépasse-t-elle la cible ?"),
+        ("A13:C19 — critères, pages et priorités", "RGESN et grille de l'Arcep (dossier 2-referentiels)", "Valeurs fixes", "Disent ce qu'il faut vérifier et où le lire"),
+        ("D13:D19 — statut ; E13:E19 — preuve", "Votre jugement, appuyé sur la pièce 06 et les entretiens (pièce 00)", "Choix dans la liste ; la preuve cite la pièce et la valeur", "À reporter dans la grille de l'Arcep et dans le rapport"),
+        ("B22, B23, B24 — critères non validés, dont prioritaires, à évaluer", "Calcul", "Nombre de lignes 13 à 19 qui portent ce statut (et la priorité « Prioritaire » pour B23)", "Constat de l'action W1 ; point de contrôle du guide"),
+        ("B27 — données non transférées (Go par mois)", "Calcul", "(écart de poids de l'accueil × pages vues + écart de poids du suivi × pages vues) ÷ 1 024 ÷ 1 024, pour passer des Ko aux Go", "Gain à citer dans le rapport"),
+        ("B28 — émissions évitées (kgCO2e par an)", "Calcul", "(écart d'émissions par page de l'accueil × pages vues + écart du suivi × pages vues) × 12 mois ÷ 1 000, pour passer des grammes aux kilogrammes",
+         "Gain en CO2e repris dans l'onglet Plan : action W1"),
+    ])
+    pl.notice(21, [(1, 2), (3, 4), (5, 8), (9, 11)], [
+        ("A4:D15 — numéro, action, domaine, constat", "Déjà rédigés. Le constat reprend les chiffres de l'onglet du domaine", "Aucun calcul", "À vérifier : le constat doit correspondre à ce que vous avez trouvé"),
+        ("E4:E15 — repère", "Onglet Reperes", SAISI, "Justifie l'action : une action sans repère n'entre pas dans le plan"),
+        ("F4:F15 — gain (€ par an)", "Onglets des domaines, par formule", "P1 = Postes O4 + O5 ; P2 = Postes O7 ; S1 à S3 = Serveurs D43 à D45 ; C1 à C4 = Cloud F20 à F23", "Classe les actions ; va dans le tableau du rapport"),
+        ("G4:G15 — gain (kgCO2e par an)", "Onglets des domaines, par formule", "P1 = Postes L4 + L5 ; P2 = Postes L7 ; S1 à S3 = Serveurs E43 à E45 ; W1 = SiteWeb B28", "Va dans le tableau du rapport"),
+        ("H4:H15 — investissement (€ HT)", "Onglet Serveurs (G43 à G45) pour S1 à S3 ; 0 pour les autres actions chiffrées : réglage, décision, ou surcoût déjà déduit du gain (P1, P2)", "Aucun calcul", "Sert à juger l'effort et à présenter le budget"),
+        ("« non chiffré »", "Aucune pièce du dossier ne permet le calcul", "Aucun calcul", "À écrire tel quel dans le rapport, avec la raison ; on n'invente pas de chiffre"),
+        ("I4:K15 — effort, échéance, indicateur et cible", "Vos décisions, selon les règles du guide (étape 5)", "Choix dans la liste ; l'indicateur se rédige", "Forment le calendrier et le suivi du plan"),
+        ("Ligne 16 — totaux", "Calcul", "Sommes des colonnes F, G et H, lignes 4 à 15", "Chiffres clés du rapport : gain annuel, CO2e évité, investissement"),
+        ("F18 — gain des actions à effort faible", "Calcul", "Somme des gains (colonne F) des actions dont l'effort (colonne I) est « Faible »", "Ce que l'entreprise peut gagner sans achat ni prestataire"),
+    ])
     return wb
 
 
