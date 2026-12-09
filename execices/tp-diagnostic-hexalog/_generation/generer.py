@@ -811,8 +811,8 @@ def classeur(corrige):
     pl.pre("A16", ""); pl.pre("B16", "Total des gains et des investissements chiffrés", bold=True)
     deps_tot = ["Postes!O4", "Postes!O7", "Serveurs!E44", "Serveurs!D43", "Serveurs!D45", "Cloud!F20", "Cloud!F23", "SiteWeb!B28"]
     for col, fmt in (("F", EUR), ("G", NB), ("H", EUR)):
-        pl.formule(f"{col}16", si(deps_tot, f"SUM({col}4:{col}15)"), fmt, True)
-    pl.pre("B18", "Gain des actions à effort faible (€ par an)"); pl.formule("F18", si(deps_tot, 'SUMIF(I4:I15,"Faible",F4:F15)'), EUR)
+        pl.formule(f"{col}16", f'=IF(COUNT({"F" if col == "H" else col}4:{"F" if col == "H" else col}15)=0,"",SUM({col}4:{col}15))', fmt, True)   # total dès le premier gain repris ; H contient des 0 fixes, d'où le test sur F
+    pl.pre("B18", "Gain des actions à effort faible (€ par an)"); pl.formule("F18", '=IF(COUNT(F4:F15)=0,"",SUMIF(I4:I15,"Faible",F4:F15))', EUR)
 
     # ── Notices : d'où vient chaque chiffre, comment il est calculé, à quoi il sert
     SAISI = "Saisi tel quel, sans calcul"
@@ -911,8 +911,8 @@ def classeur(corrige):
         ("H4:H15 — investissement (€ HT)", "Onglet Serveurs (G43 à G45) pour S1 à S3 ; 0 pour les autres actions chiffrées : réglage, décision, ou surcoût déjà déduit du gain (P1, P2)", "Aucun calcul", "Sert à juger l'effort et à présenter le budget"),
         ("« non chiffré »", "Aucune pièce du dossier ne permet le calcul", "Aucun calcul", "À écrire tel quel dans le rapport, avec la raison ; on n'invente pas de chiffre"),
         ("I4:K15 — effort, échéance, indicateur et cible", "Vos décisions, selon les règles du guide (étape 5)", "Choix dans la liste ; l'indicateur se rédige", "Forment le calendrier et le suivi du plan"),
-        ("Ligne 16 — totaux", "Calcul", "Sommes des colonnes F, G et H, lignes 4 à 15", "Chiffres clés du rapport : gain annuel, CO2e évité, investissement"),
-        ("F18 — gain des actions à effort faible", "Calcul", "Somme des gains (colonne F) des actions dont l'effort (colonne I) est « Faible »", "Ce que l'entreprise peut gagner sans achat ni prestataire"),
+        ("Ligne 16 — totaux", "Calcul", "Sommes des colonnes F, G et H, lignes 4 à 15. Elles s'affichent dès qu'un premier gain est repris d'un onglet et se complètent au fil de la saisie", "Chiffres clés du rapport : gain annuel, CO2e évité, investissement"),
+        ("F18 — gain des actions à effort faible", "Calcul", "Somme des gains (colonne F) des actions dont l'effort (colonne I) est « Faible ». Vaut 0 tant qu'aucun effort n'est choisi en colonne I", "Ce que l'entreprise peut gagner sans achat ni prestataire"),
     ])
     return wb
 
